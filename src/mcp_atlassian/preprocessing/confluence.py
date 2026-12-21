@@ -15,8 +15,8 @@ from md2conf.converter import (
     attachment_name,
     elements_from_strings,
     elements_to_string,
-    markdown_to_html,
 )
+from md2conf.markdown import markdown_to_html
 from md2conf.metadata import ConfluenceSiteMetadata
 
 from .base import BasePreprocessor
