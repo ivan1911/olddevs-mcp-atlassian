@@ -42,6 +42,20 @@ def test_starlette_minimum_version_includes_host_header_fix() -> None:
     assert minimum_version >= (1, 0, 1)
 
 
+def test_md2conf_markdown_to_html_import_contract() -> None:
+    """Guard the md2conf import path used by the Confluence preprocessor.
+
+    ``markdown-to-confluence`` 0.6.7 stopped re-exporting ``markdown_to_html``
+    from ``md2conf.converter``, but the function lives in ``md2conf.markdown``
+    in every 0.6.x release. Importing it from there keeps the whole declared
+    range ``>=0.6.0,<0.7.0`` working, and this test fails loudly if a future
+    release moves it again.
+    """
+    from md2conf.markdown import markdown_to_html
+
+    assert markdown_to_html("# hi").strip() == "<h1>hi</h1>"
+
+
 def test_atlassian_python_api_is_pinned_before_server_dc_breaking_release() -> None:
     """Keep Confluence Server/DC compatible with the v4 URL layout."""
     pyproject = Path("pyproject.toml").read_text()

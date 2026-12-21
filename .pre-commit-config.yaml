@@ -49,6 +49,7 @@ repos:
         ]
         additional_dependencies: [
             'types-beautifulsoup4',
+            'deprecated<3',  # pin: deprecated 3.x uses PEP 695 `type` aliases mypy 3.10 target rejects
             'types-requests',
             'types-setuptools',
             'types-urllib3',

@@ -981,6 +981,43 @@ Emojis: 😀 😎 🚀 💻 ✅ ❌ ⚡ 🔥"""
         assert len(confluence_result) > 0
 
 
+class TestMarkdownToStorageFeatures:
+    """Behavioural guard for the md2conf import path fix (0.6.7).
+
+    ``markdown_to_html`` is imported from ``md2conf.markdown`` because 0.6.7
+    dropped its re-export from ``md2conf.converter``. Heading, GFM task list
+    and table handling must be unchanged across the whole supported range.
+    """
+
+    def test_heading_task_list_and_table_still_convert(self):
+        """Heading, GFM task list and table all render after the import fix."""
+        preprocessor = ConfluencePreprocessor(base_url="https://test.atlassian.net")
+        markdown = (
+            "# Sprint Review\n\n"
+            "- [ ] Write notes\n"
+            "- [x] Send invites\n\n"
+            "| Task | Owner |\n"
+            "|------|-------|\n"
+            "| Notes | Ann |\n"
+            "| Invites | Bob |"
+        )
+
+        result = preprocessor.markdown_to_confluence_storage(markdown)
+
+        assert "<h1>Sprint Review</h1>" in result
+        assert "<ac:task-list>" in result
+        assert result.count("<ac:task>") == 2
+        assert "<ac:task-status>incomplete</ac:task-status>" in result
+        assert "<ac:task-status>complete</ac:task-status>" in result
+        assert "<ac:task-body>Write notes</ac:task-body>" in result
+        assert "<table" in result
+        assert "<thead>" in result
+        assert "<th><p>Task</p></th>" in result
+        assert "<th><p>Owner</p></th>" in result
+        assert "<td><p>Notes</p></td>" in result
+        assert "<td><p>Bob</p></td>" in result
+
+
 class TestTaskLists:
     """Tests for GFM task list → ac:task-list conversion."""
 
